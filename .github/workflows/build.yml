@@ -1,25 +1,30 @@
-GNU nano 8.7.1                           build.yml
-name: 'Build with PS4 Payload SDK'
-description: 'Builds a project using the PS4 Payload SDK Docker image'
-inputs:
-  app_path:
-    description: 'Relative path to the application to build'
-    required: true
-  build_command:
-    description: 'Build command to run inside the container'
-    required: false
-    default: 'make'
-runs:
-  using: 'composite'
-  steps:
-    - name: Build Docker image for SDK
-      run: docker build -t ps4sdk -f ${{ github.action_path }}/Dockerfile ${{ github.acti>
-      shell: bash
+name: Build PS4 payload
+on: [push, workflow_dispatch]
 
-    - name: Build application inside SDK container
-      run: |
-        docker run --rm \
-          -v "$GITHUB_WORKSPACE/${{ inputs.app_path }}":/app \
-          -w /app \
-          ps4sdk ${{ inputs.build_command }}
-      shell: bash
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      PS4SDK: ${{ github.workspace }}/ps4sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang lld make
+
+      - name: Get and build SDK
+        run: |
+          git clone --depth 1 https://github.com/Scene-Collective/ps4-payload-sdk $PS4SDK
+          make -C $PS4SDK
+
+      - name: Build payload
+        run: |
+          ls $PS4SDK/samples
+          cp -r $PS4SDK/samples/hello_world build_dir
+          cp main.c build_dir/main.c
+          make -C build_dir
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payload
+          path: build_dir/*.bin
