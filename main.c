@@ -1,5 +1,3 @@
-0;
-}
 #include <stddef.h>
 
 typedef struct {
@@ -13,15 +11,20 @@ typedef struct {
 
 int sceKernelSendNotificationRequest(int, notify_request_t*, size_t, int);
 
-static void my_strcpy(char *dst, const char *src) {
+static void zero_mem(void *p, size_t n) {
+    volatile char *c = (volatile char *)p;
+    while (n--) *c++ = 0;
+}
+
+static void copy_str(char *dst, const char *src) {
     while ((*dst++ = *src++));
 }
 
 int main(void) {
-    notify_request_t req = {0};
-    req.type = 0;
+    notify_request_t req;
+    zero_mem(&req, sizeof(req));
     req.use_icon_image_uri = 1;
-    my_strcpy(req.message, "Hello from my payload!");
+    copy_str(req.message, "Hello from my payload!");
     sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
     return 0;
 }
