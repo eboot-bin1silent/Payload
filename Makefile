@@ -1,4 +1,3 @@
-.bin
 TARGET = payload.bin
 SRC    = main.c
 
