@@ -1,19 +1,21 @@
-# اسم الملف الناتج النهائي (يجب أن يطابق خطوة upload-artifact في workflow)
+.bin
 TARGET = payload.bin
 SRC    = main.c
 
-# مسار الـ SDK (يُضبط من workflow عبر env)
 PS4SDK ?= $(CURDIR)/sdk
 
 CC     = clang
-CFLAGS = -O2 -Wall -fno-builtin -fPIC \
+CFLAGS = -O2 -Wall -ffreestanding -fno-builtin -fPIC -fno-stack-protector \
+         -nostdlibinc \
          -target x86_64-pc-freebsd12-elf \
          -I$(PS4SDK)/include
+
+LDFLAGS = -nostdlib -fuse-ld=lld -Wl,-e,main
 
 all: $(TARGET)
 
 payload.elf: $(SRC)
-	$(CC) $(CFLAGS) -o $@ $(SRC)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRC)
 
 payload.bin: payload.elf
 	llvm-objcopy -O binary $< $@
