@@ -1,5 +1,6 @@
+0;
+}
 #include <stddef.h>
-#include <string.h>
 
 typedef struct {
     int type, req_id, priority, msg_id, target_id, user_id;
@@ -12,11 +13,15 @@ typedef struct {
 
 int sceKernelSendNotificationRequest(int, notify_request_t*, size_t, int);
 
+static void my_strcpy(char *dst, const char *src) {
+    while ((*dst++ = *src++));
+}
+
 int main(void) {
-    notify_request_t req;
-    memset(&req, 0, sizeof(req));
+    notify_request_t req = {0};
+    req.type = 0;
     req.use_icon_image_uri = 1;
-    strcpy(req.message, "Hello from my payload!");
+    my_strcpy(req.message, "Hello from my payload!");
     sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
     return 0;
 }
