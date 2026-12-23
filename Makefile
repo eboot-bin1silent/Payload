@@ -1,13 +1,13 @@
-TARGET = payload.bin
-SRC    = main.c
+TARGET  = payload.bin
+SRC     = main.c
 
 PS4SDK ?= $(CURDIR)/sdk
 
-CC     = clang
-CFLAGS = -O2 -Wall -ffreestanding -fno-builtin -fPIC -fno-stack-protector \
-         -nostdlibinc \
-         -target x86_64-pc-freebsd12-elf \
-         -I$(PS4SDK)/include
+CC      = clang
+CFLAGS  = -O2 -Wall -ffreestanding -fno-builtin -fno-stack-protector -fPIC \
+          -nostdlibinc \
+          -target x86_64-pc-freebsd12-elf \
+          -I$(PS4SDK)/include
 
 LDFLAGS = -nostdlib -fuse-ld=lld -Wl,-e,main
 
