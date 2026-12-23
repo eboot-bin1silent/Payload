@@ -1,4 +1,5 @@
 name: Build PS4 Payload
+
 on: [push, workflow_dispatch]
 
 jobs:
@@ -13,16 +14,17 @@ jobs:
       - name: Clone PS4 payload SDK
         run: git clone --depth 1 https://github.com/Scene-Collective/ps4-payload-sdk sdk
 
-      - name: Show files (debug)
-        run: ls -la && echo "--- sdk ---" && ls -la sdk
+      - name: Show SDK layout (debug)
+        run: |
+          find sdk -maxdepth 2 -not -path '*/.git*' | sort
+          echo "----- Makefile -----"
+          cat -A Makefile
 
       - name: Build payload
-        run: make
-        env:
-          PS4SDK: ${{ github.workspace }}/sdk
+        run: make PS4SDK=$GITHUB_WORKSPACE/sdk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: payload
-          path: "*.bin"
+          path: payload.bin
