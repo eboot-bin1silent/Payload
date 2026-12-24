@@ -1,0 +1,40 @@
+name: Build PS4 payload
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تثبيت أدوات التجميع
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang-18 lld-18 llvm-18
+
+      - name: تحميل وبناء ps4-payload-dev/sdk (مع التخزين المؤقت)
+        uses: actions/cache@v4
+        id: cache
+        with:
+          path: ps4sdk
+          key: ps4sdk-${{ runner.os }}-v1
+
+      - name: بناء الـ SDK إذا لم يكن محفوظاً
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com/ps4-payload-dev/sdk sdk-src
+          make -C sdk-src LLVM_CONFIG=/usr/bin/llvm-config-18 DESTDIR=$GITHUB_WORKSPACE/ps4sdk install
+
+      - name: تجميع البيلود
+        env:
+          PS4_PAYLOAD_SDK: ${{ github.workspace }}/ps4sdk
+          LLVM_CONFIG: /usr/bin/llvm-config-18
+        run: make
+
+      - name: رفع الملف الناتج
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-ps4
+          path: silent-ps4.elf
