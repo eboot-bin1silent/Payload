@@ -7,9 +7,6 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#include <orbis/libkernel.h>
-#include <orbis/Sysmodule.h>
-
 // سلسلة نصية مميزة يستبدلها سكربت البايثون بعنوان IP الكمبيوتر
 volatile char SERVER_IP[32] = "MAGIC_IP_HERE__";
 #define SERVER_PORT 9022
@@ -18,7 +15,28 @@ volatile char SERVER_IP[32] = "MAGIC_IP_HERE__";
 #define ORBIS_SYSMODULE_INTERNAL_APPINSTUTIL 0x80000014
 #define ORBIS_BGFT_TASK_OPT_DISABLE_CDN_CHECK 0x00010000
 
-// تعريف الهياكل (Structs) يدوياً لتوافق النظام
+// تعريف دوال النظام الأساسية مباشرة (لتجنب أخطاء مسارات include)
+typedef struct {
+    int type;
+    int reqId;
+    int priority;
+    int msgId;
+    int targetId;
+    int userId;
+    int unk1;
+    int unk2;
+    int useIconImageUri;
+    char message[1024];
+    char iconUri[1024];
+    char unk3[1024];
+} OrbisNotificationRequest;
+
+extern int sceKernelLoadStartModule(const char *name, size_t argc, const void *argv, uint32_t flags, void *a, int *res);
+extern int sceKernelDlsym(int handle, const char *symbol, void **addrp);
+extern int sceKernelSendNotificationRequest(int device, OrbisNotificationRequest *req, size_t size, int blocking);
+extern int sceSysmoduleLoadModuleInternal(uint32_t id);
+
+// تعريف هياكل BGFT
 typedef struct {
     void *heap;
     size_t heapSize;
@@ -48,7 +66,7 @@ typedef struct __attribute__((packed)) {
     uint64_t size;
 } PkgInstallRequest;
 
-// مؤشرات الدوال (Function Pointers)
+// مؤشرات دوال التثبيت والتحميل
 int (*sceAppInstUtilInitialize)(void);
 int (*sceBgftServiceIntInit)(OrbisBgftInitParams *params);
 int (*sceBgftServiceIntDownloadRegisterTaskByStorageEx)(OrbisBgftDownloadParam *param, int *taskId);
