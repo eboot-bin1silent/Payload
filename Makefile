@@ -1,6 +1,6 @@
 CC := $(PS4_PAYLOAD_SDK)/bin/orbis-clang
 CFLAGS := -Wall -O2
-LIBS := -lSceNet -lSceSysmodule -lkernel
+LIBS := -lSceSysmodule
 OUT := silent-ps4.elf
 
 all: $(OUT)
